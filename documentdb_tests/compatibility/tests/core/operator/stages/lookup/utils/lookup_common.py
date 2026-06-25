@@ -100,3 +100,39 @@ def build_lookup_command(
         "pipeline": build_lookup_pipeline(test_case, foreign_name),
         "cursor": {},
     }
+
+
+def build_correlated_lookup(
+    let_vars: dict[str, Any],
+    sub_pipeline: list[dict[str, Any]],
+    as_field: str = "joined",
+    from_collection: Any = FOREIGN,
+) -> list[dict[str, Any]]:
+    """
+    Build a correlated $lookup pipeline stage.
+
+    Args:
+        let_vars: Dictionary of let variable definitions
+        sub_pipeline: Sub-pipeline stages
+        as_field: Output array field name (default: "joined")
+        from_collection: Foreign collection (default: FOREIGN sentinel)
+
+    Returns:
+        Pipeline array with single $lookup stage
+
+    Limitations:
+        - Only for correlated lookup (let + pipeline)
+        - Does not support localField/foreignField syntax
+        - Does not support uncorrelated lookup (pipeline without let)
+        - For nested lookups, construct sub_pipeline manually
+    """
+    return [
+        {
+            "$lookup": {
+                "from": from_collection,
+                "let": let_vars,
+                "pipeline": sub_pipeline,
+                "as": as_field,
+            }
+        }
+    ]
